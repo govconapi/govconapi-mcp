@@ -261,7 +261,8 @@ async def get_wage_rate_summary(
     state: Optional[str] = None,
 ) -> str:
     """Get the labor-cost FLOOR for one occupation, aggregated across wage
-    determinations: base hourly percentiles + Health & Welfare fringe + how many WDs
+    determinations: base hourly percentiles + Health & Welfare fringe (general, and for SCA
+    the EO 13706 rate a contract awarded on or after 2017-01-01 uses) + how many WDs
     set it, what a services bidder needs to price loaded labor, which on an SCA
     contract drives the bid far more than the award value.
 
@@ -289,7 +290,9 @@ async def get_wage_rate_summary(
 @mcp.tool(title="Get Wage Determination", annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
 async def get_wage_determination(wd_id: str) -> str:
     """Get one wage determination's full record: location array, every classification's
-    hourly wage + fringe, and (for CBAs) the contractor/union detail block.
+    hourly wage + fringe, (for SCA) the `benefits` block (health-and-welfare rate, the lower
+    EO 13706 rate for a contract awarded on or after 2017-01-01 with its condition, vacation,
+    holidays, footnotes), and (for CBAs) the contractor/union detail block.
 
     Bid & Proposal / Negotiate tool.
 
