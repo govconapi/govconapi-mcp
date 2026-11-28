@@ -89,7 +89,8 @@ async def lookup_agency(query: str) -> str:
             "frequency": row.get("frequency", 0),
         })
 
-    grouped = sorted(groups.values(), key=lambda x: -x["total_contracts"])
+    # Department-level groups first: "DHS" means the department, not its largest component (Coast Guard).
+    grouped = sorted(groups.values(), key=lambda x: (x["canonical_agency"] != x["department"], -x["total_contracts"]))
 
     # Trim raw_variations to top 5 per group
     for g in grouped:

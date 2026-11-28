@@ -324,8 +324,8 @@ async def search_recompetes(
     - agency: name substring
     - ends_after_months / ends_within_months: the window, e.g. 0-18 = "ending in the next
       18 months," set ends_after_months higher (e.g. 6) to skip the too-late-to-influence band
-    - date_anchor: current_end (next decision point) | potential_end (guaranteed recompete,
-      all options used)
+    - date_anchor: current_end (next decision point) | potential_end (the final end,
+      every option exercised)
     - options_exhausted_only: true = only contracts whose options are ~exhausted (the
       high-confidence "must recompete" subset)
     - incumbent_excluded: true = only recompetes whose incumbent is CURRENTLY on the SAM
@@ -340,9 +340,8 @@ async def search_recompetes(
     Returns each row's `agency_code`/`sub_agency_code` alongside the published `agency`/
     `sub_agency` names, and `award_id_piid`, pass that to get_recompete for the full
     incumbent-vulnerability read, or to get_contract/get_vehicle for the raw FPDS record.
-    `incumbent_uei` is the same identifier every Capture/Teaming tool takes as `uei`. NOTE:
-    get_recompete (the single-PIID detail form) does not yet carry agency_code/sub_agency_code,
-    only this search does.
+    `incumbent_uei` is the same identifier every Capture/Teaming tool takes as `uei`. Each row's
+    `deadline_passed` early signal flag says whether that notice's response deadline is already past.
     """
     params = {"naics": naics, "agency": agency, "set_aside": set_aside, "state": state,
               "amount_min": amount_min, "amount_max": amount_max,
@@ -365,6 +364,11 @@ async def get_recompete(piid: str) -> str:
     win-probability guess. Not windowed, a direct ID lookup (unlike search_recompetes).
 
     - piid: from search_recompetes, get_contract, or get_vehicle
+
+    `contract_status` is active, ended (closed out, cancelled, terminated for cause),
+    terminated (default/convenience) or expired (every option past); only an active contract
+    gets vulnerability signals (`vulnerability.applies`). A PIID can belong to several
+    contracts; `contracts_with_this_piid` says how many, and this returns the largest.
 
     `incumbent_uei` in the response is the same identifier every Capture/Teaming tool
     takes as `uei`.

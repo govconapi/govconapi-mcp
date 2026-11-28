@@ -157,7 +157,9 @@ async def search(
       Small Business), notice_type (Solicitation, Combined Synopsis/Solicitation, Presolicitation, Sources Sought,
       Award Notice), posted_after, due_before, due_after, value_min, value_max, solicitation_number (exact: every
       notice in one procurement), content (Pro: words inside the attached documents), fields (comma-separated
-      columns, e.g. "notice_id,title,response_deadline" for a cheap scan);
+      response columns, which are not the filter names: notice_id, title, solicitation_number, agency, notice_type,
+      response_deadline, posted_date, naics, set_aside_type, performance_state_code; e.g.
+      "notice_id,title,response_deadline" for a cheap scan);
       sort_by: posted_date | due_date | award_amount | title | agency | relevance; sort_order: asc | desc
     - opportunity_changes: notices added or changed since a time. since (ISO timestamp, required); no other filters
     - forecasts: work agencies plan to buy. agency, naics, set_aside, state, est_award_fy, keywords, is_recompete,
@@ -223,7 +225,8 @@ async def get(
       (all Pro), prime_subawards, prime_relationships: a UEI from resolve(company)
     - subaward: subaward_sam_report_id from search(subawards)
     - protests_on_solicitation (Pro): a solicitation number from an opportunity or contract
-    - wage_determination: wd_id from search(wage_determinations)
+    - wage_determination: wd_id from search(wage_determinations); for SCA it carries `benefits`: the health-and-welfare
+      rate, the lower EO 13706 rate for a contract awarded on or after 2017-01-01 (with its condition), vacation, holidays
     - office: office_code from search(offices)
     - organization, organization_relationships: organization_id from resolve(organization);
       options.direction = children or ancestors for relationships
@@ -286,7 +289,8 @@ async def price(
     - wage_rates: SCA or Davis-Bacon hourly rates for an occupation. classification (title words, e.g.
       "Electrician"), occupation_code (SCA 5-digit), type (SCA | DBA), state, wd_number;
       sort_by: base_rate | classification | wd_number. For one place, get the WD first and read its rates
-    - wage_summary: the spread of those rates. classification or occupation_code, type, state
+    - wage_summary: the spread of those rates. classification or occupation_code, type, state. For SCA it gives the
+      general health-and-welfare rate and health_and_welfare_eo_13706_hourly (contracts awarded on or after 2017-01-01)
     """
     name = _choose(PRICE, kind, "kind")
     return await _call(name, dict(filters), f"price({kind})")
