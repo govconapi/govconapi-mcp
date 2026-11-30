@@ -1,9 +1,9 @@
 """The six task-shaped tools: resolve, search, get, market, price, contact. The default tool set.
 
-They reach every capability of the 53 single-purpose tools in `tools/` by calling those functions, so the
+They reach every capability of the 54 single-purpose tools in `tools/` by calling those functions, so the
 API calls, responses, plan gating and errors are the same. A model picks better from six verbs than from
 fifty similar names, and the six cost about a sixth of the tokens. Descriptions only ever name these six.
-`build()` makes the server; GOVCONAPI_TOOLS=all serves the 53 instead (see server.py).
+`build()` makes the server; GOVCONAPI_TOOLS=all serves the 54 instead (see server.py).
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
 from . import core
-from . import tools as _tools  # noqa: F401  (registers the 53 functions on core.mcp; the six call them)
+from . import tools as _tools  # noqa: F401  (registers the 54 functions on core.mcp; the six call them)
 
 READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True)
 
@@ -68,6 +68,7 @@ GET = {
 RESOLVE = {
     "agency": ("lookup_agency", "query"),
     "naics": ("find_naics_codes", "keywords"),
+    "psc": ("find_psc_codes", "keywords"),
     "company": ("search_entities", "q"),
     "identifier": ("resolve_identifier", "identifier"),
     "organization": ("list_organizations", "search"),
@@ -126,13 +127,15 @@ def _choose(table: dict, key: str, what: str):
     return table[key]
 
 
-async def resolve(kind: Literal["agency", "naics", "company", "identifier", "organization"], query: str) -> str:
+async def resolve(kind: Literal["agency", "naics", "psc", "company", "identifier", "organization"], query: str) -> str:
     """Turn what the user said into the IDs and codes the other tools take. Start here when the user names
     an agency, describes their work, or names a company.
 
     - agency: an agency name or acronym ("Navy", "FEMA") -> the exact `agency` value search filters expect
     - naics: words from NAICS titles ("computer", "engineering", "construction") -> matching codes with market
       size. It matches titles, not topics: for "cybersecurity" try "computer"
+    - psc: a word for what is being bought ("janitorial", "engineering") or a code prefix ("DA" for IT services)
+      -> Product Service Codes for the `psc` filter on opportunity, contract and partner searches
     - company: a company name -> SAM registrations with their UEI (a large firm has several; pick by name and
       location, or use search(companies), Pro, which ranks by award history)
     - identifier: a legacy 9-digit DUNS number -> the matching UEI and company (a CAGE code goes to get(entity))
@@ -283,7 +286,7 @@ async def price(
       SDVOSBC | WOSB | HZC | NONE), value_basis (current | potential | obligated)
     - position (Pro): where a value ranks against comparable contracts. naics and value (a string, e.g.
       "2200000"), required; same optional filters as benchmark
-    - labor_rates: GSA CALC ceiling hourly rates. labor_category (required), match (contains | exact),
+    - labor_rates: GSA CALC ceiling hourly rates. labor_category (required), match (words | contains | exact),
       education_level (HS | AA | BA | MA | PHD), min_experience, max_experience, naics, vendor, worksite,
       business_size, security_clearance
     - wage_rates: SCA or Davis-Bacon hourly rates for an occupation. classification (title words, e.g.

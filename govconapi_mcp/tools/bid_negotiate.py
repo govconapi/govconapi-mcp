@@ -98,7 +98,7 @@ async def get_price_position(
 @mcp.tool(title="Get Labor Rate Benchmark", annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
 async def get_labor_rate_benchmark(
     labor_category: str,
-    match: str = "contains",
+    match: str = "words",
     education_level: Optional[str] = None,
     min_experience: Optional[int] = None,
     max_experience: Optional[int] = None,
@@ -117,7 +117,8 @@ async def get_labor_rate_benchmark(
     Bid & Proposal / Negotiate tool, any paid plan (Developer or Pro), not the free trial.
 
     - labor_category: required, e.g. "Senior Software Engineer"
-    - match: contains (default, substring) | exact
+    - match: words (default: every word starts a word in the title, any order; Sr/Senior,
+      Mgr/Manager and 2/II count as the same word) | contains (literal substring) | exact
     - education_level: HS | AA | BA | MA | PHD | OTHER
     - min_experience / max_experience: years, 0-60
     - naics: 6-digit, via the SIN bridge

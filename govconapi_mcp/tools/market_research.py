@@ -237,6 +237,38 @@ async def find_naics_codes(
     return json.dumps(data, indent=2, default=str)
 
 
+@mcp.tool(title="Find PSC Codes", annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
+async def find_psc_codes(
+    keywords: Optional[str] = None,
+    category: Optional[str] = None,
+    psc_type: Optional[str] = None,
+    active_only: bool = True,
+    limit: int = 25,
+    offset: int = 0,
+) -> str:
+    """Find Product Service Codes (PSC): what is being bought, the code the `psc` filter on
+    opportunity, contract and partner searches takes. NAICS says who you are; PSC says what
+    the government is buying, the sharper lens for market research.
+
+    Market Research tool, any plan.
+
+    - keywords: a word from the code's name ("janitorial", "engineering", "development"), or a
+      code prefix ("DA" for IT services, "R4" for professional support). Single words find more
+      than phrases: "software development" misses DA01 (named "application development")
+    - category: category-management Level 1, e.g. "Professional Services"
+    - psc_type: Service | Product
+    - active_only: true (default) hides retired codes
+    - limit: max 100
+
+    Returns each code's `code`, name, hierarchy, whether it is active, and how many prime awards
+    we hold use it (active first, then most used). Pass `code` to search tools as `psc`.
+    """
+    params = {"keywords": keywords, "category": category, "psc_type": psc_type,
+              "active_only": active_only, "limit": limit, "offset": offset}
+    data = await _get("/api/v1/psc/search", params)
+    return json.dumps(data, indent=2, default=str)
+
+
 @mcp.tool(title="Get NAICS Leaderboard", annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
 async def get_naics_leaderboard(board: str, limit: int = 30) -> str:
     """Browse curated, ranked NAICS market leaderboards, a fixed set of named rankings,

@@ -4,7 +4,7 @@
 
 ![MCP server](https://img.shields.io/badge/MCP-server-5865F2) ![6 tools](https://img.shields.io/badge/tools-6-1f6feb) ![5 federal sources](https://img.shields.io/badge/sources-5_federal-1f6feb) [![from $19/mo](https://img.shields.io/badge/from-%2419%2Fmo-2ea44f)](https://govconapi.com/pricing)
 
-**Most SAM.gov MCP servers wrap one dataset behind six to ten tools. This is six tools that reach 53 operations across five federal sources, already joined on the identifiers they share.**
+**Most SAM.gov MCP servers wrap one dataset behind six to ten tools. This is six tools that reach 54 operations across five federal sources, already joined on the identifiers they share.**
 
 US federal procurement data for agents: **668K** SAM.gov opportunities, **10.6M** FPDS prime contract transactions, **880K** SAM-registered entities, **226K** FFATA subawards, **164K** exclusions, **14K** decided GAO protests, and **~262K** GSA CALC labor rates. Cross-linked on UEI, CAGE, PIID and NAICS, so one question does not become five integrations.
 
@@ -20,7 +20,7 @@ Most federal-contracting MCP servers are thin proxies over the official SAM.gov 
 
 - **Five sources, already joined.** SAM.gov opportunities and entities, FPDS contract transactions, USAspending/FFATA subawards, SAM exclusions, SBA DSBS certifications and GSA CALC rates, resolved onto shared identifiers. A wrapper hands your agent one dataset and leaves the joins to it.
 - **No SAM.gov entity registration and no company UEI required.** GSA documents 10 requests/day for a non-federal user without a SAM role, and 1,000/day with one. Access here is an email and a key.
-- **Six tools, each named for a job.** `resolve`, `search`, `get`, `market`, `price`, `contact` reach every dataset and record: a model picks the right one more reliably from six than from fifty, and their definitions take about a sixth of the context. The 53 single-purpose tools behind them are one setting away (`GOVCONAPI_TOOLS=all`).
+- **Six tools, each named for a job.** `resolve`, `search`, `get`, `market`, `price`, `contact` reach every dataset and record: a model picks the right one more reliably from six than from fifty, and their definitions take about a sixth of the context. The 54 single-purpose tools behind them are one setting away (`GOVCONAPI_TOOLS=all`).
 
 ---
 
@@ -51,7 +51,7 @@ pipx install govconapi-mcp
 }
 ```
 
-Restart Claude. For Claude Code, Cursor, VS Code, Zed and custom Python agents, see the [install reference](https://govconapi.com/mcp/tools#install). To get the 53 single-purpose tools instead of the six, add `"GOVCONAPI_TOOLS": "all"` to the same `env` block.
+Restart Claude. For Claude Code, Cursor, VS Code, Zed and custom Python agents, see the [install reference](https://govconapi.com/mcp/tools#install). To get the 54 single-purpose tools instead of the six, add `"GOVCONAPI_TOOLS": "all"` to the same `env` block.
 
 ---
 
@@ -80,22 +80,22 @@ Restart Claude. For Claude Code, Cursor, VS Code, Zed and custom Python agents, 
 | `price` | Contract value benchmarks, where a bid ranks, GSA labor rates, SCA and Davis-Bacon wage rates |
 | `contact` | A company's decision-maker, or a contracting officer |
 
-They call the 53 single-purpose tools below, so each capability keeps its plan.
+They call the 54 single-purpose tools below, so each capability keeps its plan.
 
-## The 53 single-purpose tools (`GOVCONAPI_TOOLS=all`)
+## The 54 single-purpose tools (`GOVCONAPI_TOOLS=all`)
 
 Full reference with parameters: **[TOOLS.md](TOOLS.md)**.
 
 | Stage | Tools | Answers |
 |---|---:|---|
-| Market research | 12 | where a NAICS gets bought, by whom, how contested |
+| Market research | 13 | where a NAICS gets bought, by whom, how contested; which PSC codes describe what is bought |
 | Opportunity discovery | 3 | what is live now that matches my capability |
 | Capture and teaming | 12 | who is winning, who to team with, who to call |
 | Bid, price and negotiate | 9 | what it should cost, labor rates, is my team clean |
 | Award and compliance | 13 | who won, on what terms, was it protested |
 | Agencies, awards, exclusions, identifiers | 4 | name resolution, award notices, screening, DUNS to UEI |
 
-15 tools require Pro and return HTTP 402 on Developer. 3 more work on Developer with specific fields gated, and the labor-rate benchmark needs any paid plan. The other 34 have no plan distinction. Each is marked in TOOLS.md.
+15 tools require Pro and return HTTP 402 on Developer. 3 more work on Developer with specific fields gated, and the labor-rate benchmark needs any paid plan. The other 35 have no plan distinction. Each is marked in TOOLS.md.
 
 ---
 

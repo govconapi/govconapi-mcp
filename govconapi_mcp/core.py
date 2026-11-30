@@ -24,6 +24,7 @@ TIMEOUT = 30.0
 USER_AGENT = f"govconapi-mcp/{__version__}"
 
 mcp = FastMCP("govconapi")
+mcp._mcp_server.version = __version__  # FastMCP takes no version; unset, serverInfo reports the SDK's own
 
 
 def _client() -> httpx.AsyncClient:

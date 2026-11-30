@@ -1,6 +1,6 @@
-# GovCon API MCP: the 53 single-purpose tools
+# GovCon API MCP: the 54 single-purpose tools
 
-The server's default is six task-shaped tools (`resolve`, `search`, `get`, `market`, `price`, `contact`) that call these; see the README. Set `GOVCONAPI_TOOLS=all` to get these 53 instead.
+The server's default is six task-shaped tools (`resolve`, `search`, `get`, `market`, `price`, `contact`) that call these; see the README. Set `GOVCONAPI_TOOLS=all` to get these 54 instead.
 
 Every tool is one call against `https://govconapi.com`. Organised by GovCon lifecycle stage rather than by
 our internal routing, so you do not need to know our URL structure to know which tool answers your question.
@@ -60,6 +60,13 @@ Discover NAICS codes by current federal spending and small-business set-aside le
 when you don't already know which NAICS code to look at.
 
 Parameters: `sector`, `prefix`, `min_market`, `max_competitors`, `set_aside_family`, `keywords`, `sort_by`, `sort_order`, `limit`, `offset`
+
+### `find_psc_codes`
+
+Find Product Service Codes (PSC): what is being bought, the code the `psc` filter on opportunity,
+contract and partner searches takes. Any plan.
+
+Parameters: `keywords`, `category`, `psc_type`, `active_only`, `limit`, `offset`
 
 ### `get_naics_leaderboard`
 
