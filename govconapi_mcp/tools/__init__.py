@@ -15,6 +15,7 @@ from . import capture_teaming # Capture & Teaming (12 tools: Companies, Entities
 from . import bid_negotiate   # Bid & Proposal / Negotiate (9 tools: Pricing/labor rates, Wage Determinations, Vendor Risk)
 from . import award_compliance # Award & Compliance (13 tools: Contracts, Vehicles, Subawards, Protests)
 from . import identifiers     # cross-cutting DUNS<->UEI resolver (1 tool)
+from . import regulations     # FAR/DFARS/13 CFR, FAR Overhaul, agency deviations, GSA FSD articles (5 tools)
 
 __all__ = [
     "opportunities", "agencies", "exclusions", "awards",

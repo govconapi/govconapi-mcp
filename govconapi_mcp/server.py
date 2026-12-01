@@ -2,10 +2,10 @@
 
 Exposes federal procurement data (opportunities, contracts, companies, entities, market intelligence, and more)
 as MCP tools. By default that is six task-shaped tools (`composite.py`: resolve, search, get, market, price,
-contact) that reach every capability of the 54 single-purpose tools in `tools/`, one file per lifecycle stage.
-GOVCONAPI_TOOLS=all serves the 54 instead.
+contact) that reach every capability of the 59 single-purpose tools in `tools/`, one file per lifecycle stage.
+GOVCONAPI_TOOLS=all serves the 59 instead.
 
-The FastMCP instance for the 54 and the shared HTTP helper live in `core.py`; importing `tools` registers every
+The FastMCP instance for the 59 and the shared HTTP helper live in `core.py`; importing `tools` registers every
 one of them on it via `@mcp.tool()`, and the six call those functions.
 
 Configuration: set GOVCONAPI_KEY in your client's MCP config (see README).
@@ -25,7 +25,7 @@ __all__ = ["mcp", "main", "build"]
 def main() -> None:
     """Entry point, runs the MCP server over stdio.
 
-    Default: the six task-shaped tools (composite.py). GOVCONAPI_TOOLS=all serves the 54 single-purpose tools
+    Default: the six task-shaped tools (composite.py). GOVCONAPI_TOOLS=all serves the 59 single-purpose tools
     instead, for anyone whose prompts or agents call them by name.
     """
     if os.environ.get("GOVCONAPI_TOOLS", "").strip().lower() == "all":

@@ -27,21 +27,18 @@ mcp = FastMCP("govconapi")
 mcp._mcp_server.version = __version__  # FastMCP takes no version; unset, serverInfo reports the SDK's own
 
 
+NO_KEY = ("GOVCONAPI_KEY environment variable is not set. Get a free trial key at https://govconapi.com and add it "
+          "to your MCP client configuration. The regulation lookups work without one: get(kind=\"regulation\" | "
+          "\"regulation_deviation\" | \"help_article\"), search(dataset=\"regulations\" | \"regulation_deviations\").")
+
+
 def _client() -> httpx.AsyncClient:
-    if not API_KEY:
-        raise RuntimeError(
-            "GOVCONAPI_KEY environment variable is not set. "
-            "Get a free trial key at https://govconapi.com and add it to your "
-            "MCP client configuration."
-        )
-    return httpx.AsyncClient(
-        base_url=BASE_URL,
-        headers={
-            "Authorization": f"Bearer {API_KEY}",
-            "User-Agent": USER_AGENT,
-        },
-        timeout=TIMEOUT,
-    )
+    # No key: the request goes out without one. The regulation routes are keyless (60 an hour per IP); every other
+    # route answers 401, which _get turns into NO_KEY.
+    headers = {"User-Agent": USER_AGENT}
+    if API_KEY:
+        headers["Authorization"] = f"Bearer {API_KEY}"
+    return httpx.AsyncClient(base_url=BASE_URL, headers=headers, timeout=TIMEOUT)
 
 
 def _drop_none(d: dict) -> dict:
@@ -58,6 +55,10 @@ async def _get(path: str, params: dict | None = None) -> dict:
         except httpx.RequestError as e:
             raise RuntimeError(f"Network error reaching GovCon API: {e}")
 
+    # no key on this request (local package, GOVCONAPI_KEY unset). The hosted connector always sends its user's key,
+    # so a 401 there keeps the invalid-key message below
+    if r.status_code == 401 and "authorization" not in r.request.headers:
+        raise RuntimeError(NO_KEY)
     if r.status_code == 401:
         raise RuntimeError(
             "Invalid API key. Check GOVCONAPI_KEY in your MCP config. "
@@ -70,7 +71,13 @@ async def _get(path: str, params: dict | None = None) -> dict:
             detail = "Payment required."
         raise RuntimeError(detail)
     if r.status_code == 429:
-        raise RuntimeError("Rate limit exceeded. Try again in a moment.")
+        # pass the API's own words (which cap, how long to wait, what raises it) and the real wait
+        try:
+            detail = r.json().get("detail") or "Rate limit exceeded."
+        except Exception:
+            detail = "Rate limit exceeded."
+        wait = r.headers.get("Retry-After")
+        raise RuntimeError(detail + (f" (Retry-After: {wait} s)" if wait and wait not in detail else ""))
     if r.status_code == 400:
         try:
             detail = r.json().get("detail", r.text)
