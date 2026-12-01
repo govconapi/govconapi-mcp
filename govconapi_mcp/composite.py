@@ -1,6 +1,6 @@
 """The six task-shaped tools: resolve, search, get, market, price, contact. The default tool set.
 
-They reach every capability of the 54 single-purpose tools in `tools/` by calling those functions, so the
+They reach every capability of the 59 single-purpose tools in `tools/` by calling those functions, so the
 API calls, responses, plan gating and errors are the same. A model picks better from six verbs than from
 fifty similar names, and the six cost about a sixth of the tokens. Descriptions only ever name these six.
 `build()` makes the server; GOVCONAPI_TOOLS=all serves the 54 instead (see server.py).
@@ -14,7 +14,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
 from . import core
-from . import tools as _tools  # noqa: F401  (registers the 54 functions on core.mcp; the six call them)
+from . import tools as _tools  # noqa: F401  (registers the 59 functions on core.mcp; the six call them)
 
 READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True)
 
@@ -39,6 +39,8 @@ SEARCH = {
     "wage_determinations": "search_wage_determinations",
     "wage_determinations_by_location": "get_wds_by_location",
     "offices": "discover_offices",
+    "regulations": "search_regulations",
+    "regulation_deviations": "list_regulation_deviations",
 }
 
 # kind -> (function, the parameter the id goes into)
@@ -63,6 +65,9 @@ GET = {
     "office": ("get_office_profile", "office_code"),
     "organization": ("get_organization", "organization_id"),
     "organization_relationships": ("get_org_relationships", "organization_id"),
+    "regulation": ("get_regulation", "citation"),
+    "regulation_deviation": ("get_regulation_deviation", "document"),
+    "help_article": ("get_help_article", "kb"),
 }
 
 RESOLVE = {
@@ -154,7 +159,7 @@ async def search(
     """Search one dataset. `filters` holds that dataset's filters; an unknown filter is refused with the list of valid ones.
     Agency values come from resolve(agency), NAICS codes from resolve(naics), UEIs from resolve(company).
     Dates are YYYY-MM-DD. (Pro) marks datasets that need the Pro plan. Keep `limit` small (20-50) and page with
-    `offset`: rows are large. Only opportunities, forecasts and partners take `keywords`.
+    `offset`: rows are large. Only opportunities, forecasts, partners and regulations take `keywords` (regulations requires it).
 
     - opportunities: SAM.gov notices. naics, psc, agency, keywords, state, set_aside (HUBZone, WOSB, 8(a), Veteran,
       Small Business), notice_type (Solicitation, Combined Synopsis/Solicitation, Presolicitation, Sources Sought,
@@ -193,6 +198,13 @@ async def search(
     - wage_determinations: type (SCA | DBA | CBA), state (2 letters), county, wd_number, active_only
     - wage_determinations_by_location: every determination for a place. state (2 letters, required), county, type
     - offices: contracting offices that buy a NAICS. naics (required); sort: biggest | most_open
+    - regulations (free, works with no API key): FAR, DFARS, agency supplements and 13 CFR (SBA size standards, 8(a), HUBZone, WOSB, VOSB/SDVOSB)
+      text, verbatim and cited, plus the FAR Overhaul model text, agency Overhaul deviations and GSA Federal Service
+      Desk help articles (SAM.gov, UEI, API limits; guidance, not regulation). keywords (required; quote a phrase),
+      layer (codified | overhaul_model | agency_deviation | help_article, comma-separated), cfr_title (13 | 48), part,
+      agency (with agency_deviation). Each row names its layer; quote its citation as returned
+    - regulation_deviations (free, no key): agencies listed with a FAR Overhaul deviation, per FAR part. part, agency.
+      effective_date only when the document states one; not listed is not "not adopted"
     """
     name = _choose(SEARCH, dataset, "dataset")
     args = dict(filters or {})
@@ -233,6 +245,14 @@ async def get(
     - office: office_code from search(offices)
     - organization, organization_relationships: organization_id from resolve(organization);
       options.direction = children or ancestors for relationships
+    - regulation (free, no key; so are regulation_deviation and help_article): a citation, e.g. "52.219-14(c)(1)", "FAR 19.104-1", "13 CFR 126.200(d)(1)": the codified text and
+      the FAR Overhaul model text side by side, and the agencies with an Overhaul deviation for that FAR part. A
+      paragraph is pinpointed only when its label is verified (`pinpointed`); otherwise the whole section. Quote the
+      layer that applies and say which, with the passage's `cite_as` and `source_url` and the answer's `attribution`
+      line; options {agency, layer, limit, offset}
+    - regulation_deviation: a deviation document file name from search(regulation_deviations); options {limit, offset}
+      in characters for long documents
+    - help_article: a GSA Federal Service Desk KB number, e.g. KB0017604
     `options` takes the record's extra arguments: opportunity {attachments: true for the notice's files with names,
     sizes and download URLs}, company_awards {limit, offset, sort_by, sort_order}, vehicle_holders {limit,
     awardee_limit}, contract_modifications {limit, offset}, organization_relationships {direction}.
@@ -342,6 +362,7 @@ TITLES = {'resolve': 'Resolve names to IDs', 'search': 'Search federal contracti
 def build(**fastmcp_kwargs) -> FastMCP:
     """A FastMCP server carrying the six. The stdio server (server.py) and the hosted connector call this."""
     server = FastMCP("govconapi", **fastmcp_kwargs)
+    server._mcp_server.version = core.mcp._mcp_server.version   # ours, not the SDK's (unset, it reports the SDK's)
     for fn in (resolve, search, get, market, price, contact):
         title = TITLES[fn.__name__]
         # The title goes in both places: the spec's top-level Tool.title, and annotations.title, which

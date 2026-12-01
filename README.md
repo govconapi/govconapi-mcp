@@ -4,9 +4,11 @@
 
 ![MCP server](https://img.shields.io/badge/MCP-server-5865F2) ![6 tools](https://img.shields.io/badge/tools-6-1f6feb) ![5 federal sources](https://img.shields.io/badge/sources-5_federal-1f6feb) [![from $19/mo](https://img.shields.io/badge/from-%2419%2Fmo-2ea44f)](https://govconapi.com/pricing)
 
-**Most SAM.gov MCP servers wrap one dataset behind six to ten tools. This is six tools that reach 54 operations across five federal sources, already joined on the identifiers they share.**
+**Most SAM.gov MCP servers wrap one dataset behind six to ten tools. This is six tools that reach 59 operations across five federal sources, already joined on the identifiers they share.**
 
 US federal procurement data for agents: **668K** SAM.gov opportunities, **10.6M** FPDS prime contract transactions, **880K** SAM-registered entities, **226K** FFATA subawards, **164K** exclusions, **14K** decided GAO protests, and **~262K** GSA CALC labor rates. Cross-linked on UEI, CAGE, PIID and NAICS, so one question does not become five integrations.
+
+The regulations are free and need no key: the FAR, DFARS, agency supplements and SBA's 13 CFR rules quoted verbatim with their citations, beside the FAR Overhaul model text and the agencies that have adopted it by deviation, so an agent quotes the rule instead of recalling it.
 
 *Counts as of 2026-08-31, rounded. The corpus grows daily, so this file is a snapshot: current per-source totals and freshness dates are always live at [`/api/v1/status`](https://govconapi.com/api/v1/status), no key required.*
 
@@ -20,7 +22,7 @@ Most federal-contracting MCP servers are thin proxies over the official SAM.gov 
 
 - **Five sources, already joined.** SAM.gov opportunities and entities, FPDS contract transactions, USAspending/FFATA subawards, SAM exclusions, SBA DSBS certifications and GSA CALC rates, resolved onto shared identifiers. A wrapper hands your agent one dataset and leaves the joins to it.
 - **No SAM.gov entity registration and no company UEI required.** GSA documents 10 requests/day for a non-federal user without a SAM role, and 1,000/day with one. Access here is an email and a key.
-- **Six tools, each named for a job.** `resolve`, `search`, `get`, `market`, `price`, `contact` reach every dataset and record: a model picks the right one more reliably from six than from fifty, and their definitions take about a sixth of the context. The 54 single-purpose tools behind them are one setting away (`GOVCONAPI_TOOLS=all`).
+- **Six tools, each named for a job.** `resolve`, `search`, `get`, `market`, `price`, `contact` reach every dataset and record: a model picks the right one more reliably from six than from fifty, and their definitions take about a sixth of the context. The 59 single-purpose tools behind them are one setting away (`GOVCONAPI_TOOLS=all`).
 
 ---
 
@@ -51,7 +53,7 @@ pipx install govconapi-mcp
 }
 ```
 
-Restart Claude. For Claude Code, Cursor, VS Code, Zed and custom Python agents, see the [install reference](https://govconapi.com/mcp/tools#install). To get the 54 single-purpose tools instead of the six, add `"GOVCONAPI_TOOLS": "all"` to the same `env` block.
+Restart Claude. For Claude Code, Cursor, VS Code, Zed and custom Python agents, see the [install reference](https://govconapi.com/mcp/tools#install). To get the 59 single-purpose tools instead of the six, add `"GOVCONAPI_TOOLS": "all"` to the same `env` block.
 
 ---
 
@@ -74,15 +76,15 @@ Restart Claude. For Claude Code, Cursor, VS Code, Zed and custom Python agents, 
 | Tool | What you ask it |
 |---|---|
 | `resolve` | Names to IDs: an agency to its filter value, title words to NAICS codes, a company to its UEI, a DUNS to a UEI |
-| `search` | One of 17 datasets: opportunities, forecasts, contracts, vehicles, subawards, recompetes, companies, entities, partners, protests, exclusions, wage determinations and more |
-| `get` | One record by ID: an opportunity, contract, vehicle and its holders, recompete, company profile, vendor risk report, protests on a solicitation, wage determination |
+| `search` | One of 19 datasets: opportunities, forecasts, contracts, vehicles, subawards, recompetes, companies, entities, partners, protests, exclusions, wage determinations and more |
+| `get` | One record by ID: an opportunity, contract, vehicle and its holders, recompete, company profile, vendor risk report, protests on a solicitation, wage determination, a regulation by citation |
 | `market` | A NAICS market: size, competition, solicitation language, small buys, leaderboards |
 | `price` | Contract value benchmarks, where a bid ranks, GSA labor rates, SCA and Davis-Bacon wage rates |
 | `contact` | A company's decision-maker, or a contracting officer |
 
-They call the 54 single-purpose tools below, so each capability keeps its plan.
+They call the 59 single-purpose tools below, so each capability keeps its plan.
 
-## The 54 single-purpose tools (`GOVCONAPI_TOOLS=all`)
+## The 59 single-purpose tools (`GOVCONAPI_TOOLS=all`)
 
 Full reference with parameters: **[TOOLS.md](TOOLS.md)**.
 
@@ -94,8 +96,9 @@ Full reference with parameters: **[TOOLS.md](TOOLS.md)**.
 | Bid, price and negotiate | 9 | what it should cost, labor rates, is my team clean |
 | Award and compliance | 13 | who won, on what terms, was it protested |
 | Agencies, awards, exclusions, identifiers | 4 | name resolution, award notices, screening, DUNS to UEI |
+| Regulations | 5 | the FAR, DFARS and 13 CFR rule verbatim and cited, the FAR Overhaul layers, agency deviations, GSA help articles (no key needed) |
 
-15 tools require Pro and return HTTP 402 on Developer. 3 more work on Developer with specific fields gated, and the labor-rate benchmark needs any paid plan. The other 35 have no plan distinction. Each is marked in TOOLS.md.
+15 tools require Pro and return HTTP 402 on Developer. 3 more work on Developer with specific fields gated, and the labor-rate benchmark needs any paid plan. The other 40 have no plan distinction. Each is marked in TOOLS.md.
 
 ---
 

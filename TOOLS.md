@@ -1,6 +1,6 @@
-# GovCon API MCP: the 54 single-purpose tools
+# GovCon API MCP: the 59 single-purpose tools
 
-The server's default is six task-shaped tools (`resolve`, `search`, `get`, `market`, `price`, `contact`) that call these; see the README. Set `GOVCONAPI_TOOLS=all` to get these 54 instead.
+The server's default is six task-shaped tools (`resolve`, `search`, `get`, `market`, `price`, `contact`) that call these; see the README. Set `GOVCONAPI_TOOLS=all` to get these 59 instead.
 
 Every tool is one call against `https://govconapi.com`. Organised by GovCon lifecycle stage rather than by
 our internal routing, so you do not need to know our URL structure to know which tool answers your question.
@@ -448,6 +448,46 @@ Resolve between legacy DUNS (9 digits, or 13-digit DUNS+4) and current UEI (12 a
 accepts either side, returns both plus the entity name.
 
 Parameters: `identifier`
+
+---
+
+## Regulations (5 tools)
+
+*What the rule says, verbatim and cited: the FAR, DFARS, agency supplements and SBA's 13 CFR rules, the FAR Overhaul
+model text, the agencies' Overhaul deviations, and GSA Federal Service Desk guidance. Never a synthesized answer.
+These five work without GOVCONAPI_KEY (60 requests an hour); a paid plan's key gives its limits.*
+
+### `get_regulation`
+
+A section or paragraph by citation ("52.219-14(c)(1)", "FAR 19.104-1", "13 CFR 126.200(d)(1)"): the codified text
+and the FAR Overhaul model text side by side, and the agencies with an Overhaul deviation for that FAR part. A
+paragraph is pinpointed only when its label is verified; otherwise the whole section, and the answer says so.
+
+Parameters: `citation`, `agency`, `layer`, `limit`, `offset`
+
+### `search_regulations`
+
+Find regulation text by its words; each row names its layer and carries its citation.
+
+Parameters: `keywords`, `layer`, `cfr_title`, `part`, `agency`, `limit`, `offset`
+
+### `list_regulation_deviations`
+
+Agency FAR Overhaul class deviations per FAR part, with the effective date only when the document states one.
+
+Parameters: `part`, `agency`, `limit`, `offset`
+
+### `get_regulation_deviation`
+
+One deviation document by file name: the parts it covers, its stated effective date and its text (in pieces).
+
+Parameters: `document`, `limit`, `offset`
+
+### `get_help_article`
+
+One GSA Federal Service Desk article by KB number, e.g. KB0017604 (SAM.gov API rate limits). Guidance, not regulation.
+
+Parameters: `kb`
 
 ---
 

@@ -8,26 +8,26 @@
     "source": "github"
   },
   "websiteUrl": "https://govconapi.com/mcp",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "govconapi-mcp",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
           "name": "GOVCONAPI_KEY",
-          "description": "Your GovCon API key. Free 14-day trial, no credit card, at https://govconapi.com",
-          "isRequired": true,
+          "description": "Your GovCon API key (free 14-day trial at https://govconapi.com). Optional for the regulation tools, which work without one; required for everything else.",
+          "isRequired": false,
           "isSecret": true,
           "format": "string"
         },
         {
           "name": "GOVCONAPI_TOOLS",
-          "description": "Optional. Set to all for the 54 single-purpose tools instead of the six task-shaped ones.",
+          "description": "Optional. Set to all for the 59 single-purpose tools instead of the six task-shaped ones.",
           "isRequired": false,
           "isSecret": false,
           "format": "string"
