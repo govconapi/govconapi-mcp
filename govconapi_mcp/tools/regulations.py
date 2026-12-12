@@ -22,16 +22,19 @@ async def get_regulation(citation: str, agency: Optional[str] = None, layer: Opt
     """Free, no API key needed. Get a FAR, DFARS, agency-supplement or 13 CFR section or paragraph, verbatim, with its citation, link and
     dates: e.g. "52.219-14(c)(1)", "FAR 19.104-1", "13 CFR 126.200(d)(1)", "DFARS 252.225-7036".
 
-    Returns each layer separately: `codified` (the regulation of record, eCFR) and `overhaul_model` (the FAR
-    Overhaul model deviation text, for the same section number), plus `agency_deviations`: the agencies listed with an
-    Overhaul deviation for that FAR part (a clause's part is its prescribing part: 52.219-14 -> part 19). An agency
-    follows the Overhaul text only through its own deviation; quote the layer that applies and say which.
+    Returns each layer separately: `codified` (the regulation of record, eCFR), `overhaul_model` (the FAR
+    Overhaul model deviation text, for the same section number) and, for a DFARS section, `dfars_overhaul` (DoD's own
+    DFARS Overhaul class deviation text from DPC's current memos, which DoD uses in lieu of the codified DFARS part;
+    its `deviation` names the memo and revision), plus `agency_deviations`: the agencies listed with an Overhaul
+    deviation for that FAR part (a clause's part is its prescribing part: 52.219-14 -> part 19). A listing marked
+    `superseded_by` is an older revision than DPC's current memo. An agency follows the Overhaul text only through its
+    own deviation; quote the layer that applies and say which.
 
     A paragraph is pinpointed only when its label is verified (`pinpointed: true`); otherwise the whole section is
     returned and `note` says so. When you quote a passage, give its `cite_as` and `source_url` (the exact version
     quoted, on the official site) and show the answer's `attribution` line. A long section pages with limit/offset.
     - agency: narrow the deviation list, e.g. "DoD", "GSA", "VA"
-    - layer: "codified", "overhaul_model" or "agency_deviation", comma-separated (default all three)
+    - layer: "codified", "overhaul_model", "dfars_overhaul" or "agency_deviation", comma-separated (default all four)
     """
     params = {"agency": agency, "layer": layer, "limit": limit, "offset": offset}
     data = await _get(f"/api/v1/regulations/{quote(citation.strip(), safe='')}", params)
@@ -45,7 +48,8 @@ async def search_regulations(keywords: str, layer: Optional[str] = None, cfr_tit
     """Free, no API key needed. Find regulation text by its words: "micro-purchase threshold", "541512" (an SBA size standard), "HUBZone
     35% employees". Best match first; each row says its layer and carries its citation.
 
-    - layer: codified | overhaul_model | agency_deviation | help_article (comma-separated; default all four).
+    - layer: codified | overhaul_model | dfars_overhaul | agency_deviation | help_article (comma-separated; default
+      all five). dfars_overhaul = DoD's DFARS Overhaul class deviation text (DPC)
       help_article = GSA Federal Service Desk guidance on SAM.gov, UEI and the data APIs (not regulation)
     - cfr_title: 48 (FAR, DFARS, supplements) or 13 (SBA size standards, 8(a), HUBZone, WOSB, VOSB/SDVOSB)
     - part: one part, e.g. 19

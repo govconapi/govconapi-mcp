@@ -158,12 +158,14 @@ async def search(
 ) -> str:
     """Search one dataset. `filters` holds that dataset's filters; an unknown filter is refused with the list of valid ones.
     Agency values come from resolve(agency), NAICS codes from resolve(naics), UEIs from resolve(company).
-    Dates are YYYY-MM-DD. (Pro) marks datasets that need the Pro plan. Keep `limit` small (20-50) and page with
+    Dates are YYYY-MM-DD. (Pro) marks datasets on Pro and the free trial. Keep `limit` small (20-50) and page with
     `offset`: rows are large. Only opportunities, forecasts, partners and regulations take `keywords` (regulations requires it).
 
     - opportunities: SAM.gov notices. naics, psc, agency, keywords, state, set_aside (HUBZone, WOSB, 8(a), Veteran,
       Small Business), notice_type (Solicitation, Combined Synopsis/Solicitation, Presolicitation, Sources Sought,
-      Award Notice), posted_after, due_before, due_after, value_min, value_max, solicitation_number (exact: every
+      Special Notice, Award Notice; Special Notice is mostly sole-source and other notices, with some RFIs and
+      industry days: for RFIs pair it with keywords `RFI OR "request for information"`), posted_after,
+      due_before, due_after, value_min, value_max, solicitation_number (exact: every
       notice in one procurement), content (Pro: words inside the attached documents), fields (comma-separated
       response columns, which are not the filter names: notice_id, title, solicitation_number, agency, notice_type,
       response_deadline, posted_date, naics, set_aside_type, performance_state_code; e.g.
@@ -199,9 +201,9 @@ async def search(
     - wage_determinations_by_location: every determination for a place. state (2 letters, required), county, type
     - offices: contracting offices that buy a NAICS. naics (required); sort: biggest | most_open
     - regulations (free, works with no API key): FAR, DFARS, agency supplements and 13 CFR (SBA size standards, 8(a), HUBZone, WOSB, VOSB/SDVOSB)
-      text, verbatim and cited, plus the FAR Overhaul model text, agency Overhaul deviations and GSA Federal Service
+      text, verbatim and cited, plus the FAR Overhaul model text, DoD's DFARS Overhaul deviation text, agency Overhaul deviations and GSA Federal Service
       Desk help articles (SAM.gov, UEI, API limits; guidance, not regulation). keywords (required; quote a phrase),
-      layer (codified | overhaul_model | agency_deviation | help_article, comma-separated), cfr_title (13 | 48), part,
+      layer (codified | overhaul_model | dfars_overhaul | agency_deviation | help_article, comma-separated), cfr_title (13 | 48), part,
       agency (with agency_deviation). Each row names its layer; quote its citation as returned
     - regulation_deviations (free, no key): agencies listed with a FAR Overhaul deviation, per FAR part. part, agency.
       effective_date only when the document states one; not listed is not "not adopted"
@@ -230,11 +232,14 @@ async def get(
     id: str,
     options: dict[str, Any] | None = None,
 ) -> str:
-    """Fetch one record by its ID. IDs come from search results or resolve. (Pro) needs the Pro plan.
+    """Fetch one record by its ID. IDs come from search results or resolve. (Pro) is on Pro and the free trial.
 
     - opportunity: notice_id from search(opportunities)
     - contract (Pro fields), contract_modifications, contract_vehicle, recompete (Pro): a PIID from search(contracts)
-      or search(recompetes). contract_vehicle is the IDIQ or schedule the contract was ordered under
+      or search(recompetes). A contract's transaction_rollup counts and sums the actions we hold: complete from
+      2024-10-01, partial before. If contract.period_of_performance_start_date is earlier than first_action_date,
+      total_obligated is not the lifetime total; the max_* values are the award's own ceilings. contract_vehicle
+      is the IDIQ or schedule the contract was ordered under
     - vehicle, vehicle_holders (Pro): a vehicle PIID from search(vehicles) or get(contract_vehicle)
     - entity: a UEI (12 characters) or CAGE code (5); company_profile, company_awards, company_peers, vendor_risk
       (all Pro), prime_subawards, prime_relationships: a UEI from resolve(company)
@@ -299,7 +304,7 @@ async def price(
     kind: Literal[tuple(PRICE)],  # type: ignore[valid-type]
     filters: dict[str, Any],
 ) -> str:
-    """Price evidence for a bid. (Pro) needs the Pro plan.
+    """Price evidence for a bid. (Pro) is on Pro and the free trial.
 
     - benchmark (Pro): the distribution of comparable contract values. naics (required), psc, agency,
       date_from, date_to, pricing_type (shorthand: FFP | T&M | CPFF | CPAF | LH), set_aside (code: 8A | SBA |
@@ -310,8 +315,8 @@ async def price(
       education_level (HS | AA | BA | MA | PHD), min_experience, max_experience, naics, vendor, worksite,
       business_size, security_clearance
     - wage_rates: SCA or Davis-Bacon hourly rates for an occupation. classification (title words, e.g.
-      "Electrician"), occupation_code (SCA 5-digit), type (SCA | DBA), state, wd_number;
-      sort_by: base_rate | classification | wd_number. For one place, get the WD first and read its rates
+      "Electrician"), occupation_code (SCA 5-digit), type (SCA | DBA), state, wd_number, active_only (default true:
+      the revision in force; false adds superseded revisions, without state only); sort_by: base_rate | classification | wd_number. For one place, get the WD first and read its rates
     - wage_summary: the spread of those rates. classification or occupation_code, type, state. For SCA it gives the
       general health-and-welfare rate and health_and_welfare_eo_13706_hourly (contracts awarded on or after 2017-01-01)
     """
@@ -327,7 +332,7 @@ async def contact(
     agency: str | None = None,
     state: str | None = None,
 ) -> str:
-    """Who to talk to. Both need the Pro plan.
+    """Who to talk to. Both are on Pro and the free trial.
 
     - company_decision_maker: a company's decision-maker, from its UEI (resolve(company) finds one);
       SAM registration agents are filtered out

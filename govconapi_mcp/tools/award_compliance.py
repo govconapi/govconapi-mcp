@@ -79,9 +79,10 @@ async def get_contract(piid: str) -> str:
       history)
 
     Top-level keys: `contract` (the latest transaction), `transaction_rollup` (counts +
-    obligated/value totals across every modification, transaction_count, total_obligated,
-    max/latest current and potential value, first/latest action date), and `subaward_rollup`
-    (Pro only; who this prime paid as subs, subaward_count, total_subcontracted,
+    obligated/value totals, transaction_count, total_obligated (both over the actions we hold: complete from
+    2024-10-01, partial before; compare first_action_date with period_of_performance_start_date), the award's own
+    cumulative max/latest current and potential value, first/latest action date), and `subaward_rollup`
+    (Pro and the free trial; who this prime paid as subs, subaward_count, total_subcontracted,
     distinct_sub_vendors, top_subs; a legitimate `subaward_count: 0` means no subs, not
     an error). All three are siblings, not nested inside `contract`.
     """
@@ -206,7 +207,7 @@ async def get_vehicle_holders(piid: str, limit: int = 50, awardee_limit: int = 2
     populations, don't conflate them: a firm can hold a vehicle for years and earn
     nothing on it.
 
-    Award & Compliance tool, Pro only. The "can I even compete for this work" answer, on a multi-award vehicle, only holders can bid task orders.
+    Award & Compliance tool, Pro and the free trial. The "can I even compete for this work" answer, on a multi-award vehicle, only holders can bid task orders.
 
     - piid: vehicle's own PIID (from search_vehicles or get_contract_vehicle)
     - limit: earners returned, ranked by dollars (max 250)
@@ -389,7 +390,7 @@ async def get_protests_on_solicitation(solicitation_number: str) -> str:
     specific opportunity or award: any protest pending right now, and the statutory date
     GAO must decide by.
 
-    Award & Compliance tool, Pro only.
+    Award & Compliance tool, Pro and the free trial.
 
     - solicitation_number: from search_opportunities, search_contracts, or search_protests
 

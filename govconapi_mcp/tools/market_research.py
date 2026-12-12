@@ -176,10 +176,10 @@ async def search_forecasts(
 
     Recompete signal: when `is_recompete` is true, each row's `incumbent_piid` is the SAME
     identifier `get_contract` and `get_vehicle` take as `piid`, chain into either to see who
-    currently holds it, its value, and when it expires (Pro accounts get this pre-joined
+    currently holds it, its value, and when it expires (Pro and free-trial accounts get this pre-joined
     inline as `incumbent_award`, so check that field before making the extra call).
     Direct-line PoC contact fields (poc_email, poc_phone, co_email, sb_specialist_email/phone)
-    are Pro-gated; poc_name stays visible on every plan.
+    are on Pro and the free trial; poc_name stays visible on every plan.
     """
     params = {
         "source": source, "agency": agency, "naics": naics, "set_aside": set_aside,

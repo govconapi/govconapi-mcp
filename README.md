@@ -28,7 +28,7 @@ Most federal-contracting MCP servers are thin proxies over the official SAM.gov 
 
 ## Connect
 
-**Claude, no install.** In Claude (web, desktop or mobile), add a custom connector with the address `https://mcp.govconapi.com/mcp` and sign in with your email. Steps: [govconapi.com/mcp/tools#claude-connector](https://govconapi.com/mcp/tools#claude-connector).
+**Claude, no install.** In Claude (web, desktop or mobile), connect [GovCon API from Claude's connector directory](https://claude.ai/directory/connectors/govconapi) (or add a custom connector with the address `https://mcp.govconapi.com/mcp`) and sign in with your email. Steps: [govconapi.com/mcp/tools#claude-connector](https://govconapi.com/mcp/tools#claude-connector).
 
 **ChatGPT, no install.** In ChatGPT on the web, add a custom MCP server with the same address, authentication OAuth, and sign in with your email. Steps: [govconapi.com/mcp/tools#chatgpt](https://govconapi.com/mcp/tools#chatgpt).
 
@@ -98,7 +98,7 @@ Full reference with parameters: **[TOOLS.md](TOOLS.md)**.
 | Agencies, awards, exclusions, identifiers | 4 | name resolution, award notices, screening, DUNS to UEI |
 | Regulations | 5 | the FAR, DFARS and 13 CFR rule verbatim and cited, the FAR Overhaul layers, agency deviations, GSA help articles (no key needed) |
 
-15 tools require Pro and return HTTP 402 on Developer. 3 more work on Developer with specific fields gated, and the labor-rate benchmark needs any paid plan. The other 40 have no plan distinction. Each is marked in TOOLS.md.
+15 tools are on Pro and the free trial, and return HTTP 402 on Developer. 3 more work on Developer with specific fields gated. The other 41 have no plan distinction. Each is marked in TOOLS.md.
 
 ---
 
@@ -117,7 +117,7 @@ Full reference with parameters: **[TOOLS.md](TOOLS.md)**.
 
 | Plan | Price | Limits |
 |---|---|---|
-| Free trial | $0, 14 days | 50 requests/day |
+| Free trial | $0, 14 days | 50 requests/day, every Pro tool and field |
 | Developer | $19/mo | 1,000 requests/hour |
 | Pro | $39/mo | adds the 15 Pro tools and richer fields on 3 more |
 
@@ -133,7 +133,7 @@ MCP access is included with every plan, including the trial. No separate tier.
 
 **Rate limited (429)** , free trial is 50 calls/day, Developer 1,000/hour.
 
-**A 402** , that tool is Pro. TOOLS.md marks which.
+**A 402** , that tool is Pro and the key is Developer, or the trial has expired. TOOLS.md marks which.
 
 ---
 
