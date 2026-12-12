@@ -16,10 +16,9 @@ async def lookup_agency(query: str) -> str:
     SAM.gov stores agency names like "HOMELAND SECURITY, DEPARTMENT OF.FEDERAL
     EMERGENCY MANAGEMENT AGENCY..." not "FEMA". Use this to find the right
     substring to use as the `agency` filter on search_opportunities, search_companies,
-    or most other tools that take an `agency` parameter. EXCEPTION: search_forecasts'
-    `agency` filter uses its own natural-language agency names (e.g. "Department of
-    Health and Human Services"), not this SAM-hierarchy string, this tool's suggestion
-    will not match there.
+    or most other tools that take an `agency` parameter. search_forecasts takes an
+    acronym (FEMA, CDC, DHS) or a plain name directly, and this tool's suggestion
+    works there too.
 
     - query: acronym (FEMA, DoD, NASA), partial name, or full agency name
 

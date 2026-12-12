@@ -42,7 +42,7 @@ async def search_opportunities(
     - naics_multiple: comma-separated NAICS codes, e.g. "541511,541512"
     - agency: agency name substring (use full names, e.g. "FEDERAL EMERGENCY MANAGEMENT" not "FEMA"; use lookup_agency tool first)
     - keywords: full-text search across title, agency, description (min 3 chars)
-    - state: 2-letter state code (CA, TX) or full name (California)
+    - state: 2-letter state code (CA, TX), several codes comma-separated (VA,MD,DC), or a full name (California)
     - set_aside: a plain term (HUBZone, WOSB, 8(a), Veteran, Small Business, Indian Small
       Business, Buy Indian, ...) or an exact SAM code (SBA, SDVOSBC, HZC, ...). An
       unrecognized value returns 400 WITH THE FULL VALID-TERM LIST in the response body, retry using that list rather than guessing another synonym.
@@ -62,7 +62,8 @@ async def search_opportunities(
       walk the chain or pick the newest deadline
     - content: full-text search INSIDE the attached documents (PDF, Word, Excel, scanned pages), not just the
       title and description: award method, clearance level, incumbent, CMMC or FedRAMP language. Quoted phrases
-      work, e.g. "lowest price technically acceptable". Pro plan
+      work, e.g. "lowest price technically acceptable". Pro plan and the free trial. Each result then lists
+      matched_files (the files whose text matched, newest first) unless fields leaves it out
     - fields: comma-separated response fields to return, e.g. "notice_id,title,response_deadline,solicitation_number",
       to scan many notices cheaply before fetching the full record with get_opportunity
     - sort_by: posted_date, due_date, award_amount, title, agency, relevance (used

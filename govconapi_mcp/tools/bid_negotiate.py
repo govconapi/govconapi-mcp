@@ -28,7 +28,7 @@ async def get_price_benchmark(
     out by pricing type. A price-analysis / market-range read for the Negotiate stage,
     not a win predictor. Factual, not scored.
 
-    Bid & Proposal / Negotiate tool, Pro only. Pair with get_price_position to see where
+    Bid & Proposal / Negotiate tool, Pro and the free trial. Pair with get_price_position to see where
     YOUR specific value sits, or get_labor_rate_benchmark for the labor-cost input.
 
     - naics: 6-digit code, required
@@ -71,7 +71,7 @@ async def get_price_position(
     """Get where YOUR specific contract/bid value sits (percentile rank) against real
     comparable contracts, plus a sample of the nearest ones by value.
 
-    Bid & Proposal / Negotiate tool, Pro only. This is the "is my number reasonable"
+    Bid & Proposal / Negotiate tool, Pro and the free trial. This is the "is my number reasonable"
     check, distinct from get_price_benchmark, which gives the market range without
     placing any one number in it.
 
@@ -114,7 +114,7 @@ async def get_labor_rate_benchmark(
     CALC, the labor-cost input for a proposal, paired with get_price_benchmark's
     contract-value read.
 
-    Bid & Proposal / Negotiate tool, any paid plan (Developer or Pro), not the free trial.
+    Bid & Proposal / Negotiate tool, every plan, the free trial included.
 
     - labor_category: required, e.g. "Senior Software Engineer"
     - match: words (default: every word starts a word in the title, any order; Sr/Senior,
@@ -225,7 +225,7 @@ async def get_wage_rates(
     occupation_code: Optional[str] = None,
     wd_number: Optional[str] = None,
     state: Optional[str] = None,
-    active_only: bool = False,
+    active_only: bool = True,
     sort_by: Optional[str] = None,
     sort_order: Optional[str] = None,
     limit: int = 25,
@@ -244,6 +244,9 @@ async def get_wage_rates(
     - occupation_code: SCA 5-digit code, e.g. "23210"
     - wd_number: exact
     - state: 2-letter, via the WD's jurisdictions
+    - active_only: true (default) returns only the revision in force; false adds every superseded
+      revision's rates (history), so one WD can show an old and a current rate for the same line.
+      History needs no `state`: a state filter always reads the revision in force
     - sort_by: base_rate | classification | wd_number
     - limit: max 100
     """
@@ -262,7 +265,7 @@ async def get_wage_rate_summary(
     state: Optional[str] = None,
 ) -> str:
     """Get the labor-cost FLOOR for one occupation, aggregated across wage
-    determinations: base hourly percentiles + Health & Welfare fringe (general, and for SCA
+    determinations, each at its revision in force: base hourly percentiles + Health & Welfare fringe (general, and for SCA
     the EO 13706 rate a contract awarded on or after 2017-01-01 uses) + how many WDs
     set it, what a services bidder needs to price loaded labor, which on an SCA
     contract drives the bid far more than the award value.
@@ -278,7 +281,7 @@ async def get_wage_rate_summary(
     - state: 2-letter, scope to WDs covering that state
 
     Response includes `distinct_classifications` (COUNT DISTINCT of matched titles), a broad `classification` substring can blend several distinct, differently-paid
-    titles into one distribution (e.g. "Computer" spans 10 titles from $10-$53/hr);
+    titles into one distribution (e.g. "Computer" spans 11 titles from $10.09-$53.29/hr);
     this discloses whether the returned label is one occupation or a blend. Prefer
     `occupation_code` over `classification` whenever the pay spread matters.
     """
@@ -311,7 +314,7 @@ async def get_vendor_risk_report(uei: str) -> str:
     """Get a 7-signal vendor risk report for one UEI, screening facts for teaming or
     subcontracting due diligence, before you commit to a partner.
 
-    Bid & Proposal / Negotiate tool, Pro only. Distinct from check_exclusion (a binary
+    Bid & Proposal / Negotiate tool, Pro and the free trial. Distinct from check_exclusion (a binary
     debarment check), this is a broader risk-signal read.
 
     - uei: 12-character Unique Entity ID (from search_companies, search_entities,

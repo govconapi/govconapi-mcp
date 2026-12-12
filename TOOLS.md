@@ -5,7 +5,7 @@ The server's default is six task-shaped tools (`resolve`, `search`, `get`, `mark
 Every tool is one call against `https://govconapi.com`. Organised by GovCon lifecycle stage rather than by
 our internal routing, so you do not need to know our URL structure to know which tool answers your question.
 
-**Plan markers.** **`Pro`** returns HTTP 402 on the Developer plan. *`Pro fields`* works on Developer with
+**Plan markers.** **`Pro`** returns HTTP 402 on the Developer plan; the free trial includes it. *`Pro fields`* works on Developer with
 specific fields or filters gated. Unmarked tools work on any plan including the 14-day free trial.
 
 ---
@@ -263,7 +263,7 @@ plus a sample of the nearest ones by value.
 
 Parameters: `naics`, `value`, `set_aside`, `psc`, `pricing_type`, `agency`, `value_basis`, `sample_limit`, `date_from`, `date_to`
 
-### `get_labor_rate_benchmark` *`Paid plan`*
+### `get_labor_rate_benchmark`
 
 Get the awarded labor-rate (should-cost) benchmark for a labor category, from GSA CALC, the labor-
 cost input for a proposal, paired with get_price_benchmark's contract-value read.
@@ -460,8 +460,8 @@ These five work without GOVCONAPI_KEY (60 requests an hour); a paid plan's key g
 ### `get_regulation`
 
 A section or paragraph by citation ("52.219-14(c)(1)", "FAR 19.104-1", "13 CFR 126.200(d)(1)"): the codified text
-and the FAR Overhaul model text side by side, and the agencies with an Overhaul deviation for that FAR part. A
-paragraph is pinpointed only when its label is verified; otherwise the whole section, and the answer says so.
+and the FAR Overhaul model text side by side, DoD's DFARS Overhaul text for a DFARS section, and the agencies with an
+Overhaul deviation for that FAR part. A paragraph is pinpointed only when its label is verified; otherwise the whole section, and the answer says so.
 
 Parameters: `citation`, `agency`, `layer`, `limit`, `offset`
 

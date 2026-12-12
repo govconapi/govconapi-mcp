@@ -26,7 +26,7 @@ async def search_companies(
     SAM firms with no awards also match by name (up to 200 per search, listed last). To list
     every registered SAM firm, use search_entities instead.
 
-    Capture & Teaming tool, Pro only. Case-insensitive substring match on the name.
+    Capture & Teaming tool, Pro and the free trial. Case-insensitive substring match on the name.
 
     - q: name substring, min 2 chars, REQUIRED, naics/agency/naics_small only narrow an
       existing name search, they don't work standalone (for a direct UEI lookup use
@@ -57,7 +57,7 @@ async def get_company_profile(uei: str) -> str:
     """Get one company's aggregate profile: SAM registration (legal name, address, NAICS,
     PSC, certifications) combined with award-history totals.
 
-    Capture & Teaming tool, Pro only. This is the SUMMARY view, for the full paginated
+    Capture & Teaming tool, Pro and the free trial. This is the SUMMARY view, for the full paginated
     list of individual awards use get_company_awards; for similar/competitor firms use
     get_company_peers.
 
@@ -84,7 +84,7 @@ async def get_company_awards(
     """Get the full paginated award history for one company (every individual award,
     not just the summary totals get_company_profile gives you).
 
-    Capture & Teaming tool, Pro only.
+    Capture & Teaming tool, Pro and the free trial.
 
     - uei: 12-character Unique Entity ID
     - sort_by: award_date | award_amount
@@ -106,7 +106,7 @@ async def get_company_peers(uei: str, limit: int = 10) -> str:
     """Find companies similar to this one by NAICS + agency overlap, the competitive
     landscape around a firm, not its own history.
 
-    Capture & Teaming tool, Pro only. Use this to answer "who else competes where this
+    Capture & Teaming tool, Pro and the free trial. Use this to answer "who else competes where this
     company competes," distinct from get_company_profile (this firm's own stats) or
     search_companies (open name search).
 
@@ -173,7 +173,7 @@ async def get_entities_expiring(
     contracting officers and ineligible for award, so this is useful both for
     self-monitoring and for spotting teammates/subs whose registration needs renewal.
 
-    Capture & Teaming tool, Pro only.
+    Capture & Teaming tool, Pro and the free trial.
 
     - within_days: 1-365, default 60
     - state / naics: optional narrowing filters
@@ -223,11 +223,11 @@ async def search_partners(
     """Find teaming/partner firms with REAL past performance, by NAICS + agency + state +
     set-aside, who's actually done this kind of work, not just who's registered for it.
 
-    Capture & Teaming tool, Pro only. This is the "who could I team with" question,
+    Capture & Teaming tool, Pro and the free trial. This is the "who could I team with" question,
     distinct from search_companies (open name search) or get_company_peers (similar to
     ONE specific company).
 
-    - naics: 6-digit code, exact
+    - naics: 6 digits for one code, or 2-5 digits for every code starting with them (5415)
     - agency: name/acronym, crosswalk-resolved (e.g. "Army", "Navy", "USACE")
     - state: place-of-performance, 2-letter
     - set_aside: sdvosb | vosb | wosb | woman_owned | hubzone | 8a | sdb | minority_owned
@@ -254,7 +254,7 @@ async def get_company_contact(uei: str) -> str:
     (third-party filing services) are filtered out, so this is the actual point of
     contact at the company, not their SAM paperwork filer.
 
-    Capture & Teaming tool, Pro only. Distinct from search_contacts (finds a
+    Capture & Teaming tool, Pro and the free trial. Distinct from search_contacts (finds a
     CONTRACTING OFFICER at an agency, the buyer side), this is the vendor/teammate side.
 
     - uei: 12-character Unique Entity ID
@@ -278,14 +278,14 @@ async def search_contacts(
     """Look up a CONTRACTING OFFICER's contact info, the buyer side, distinct from
     get_company_contact (the vendor/teammate side).
 
-    Capture & Teaming tool, Pro only (`contacts_access`). A RESOLVER, not a directory, you cannot list/browse all contacts through this tool, only look up a specific one.
+    Capture & Teaming tool, Pro and the free trial. A RESOLVER, not a directory, you cannot list/browse all contacts through this tool, only look up a specific one.
 
     Two modes, provide one:
     - name (+ optional agency, state for disambiguation): substring match, returns up to 5
     - email: exact match, returns one record, useful when you already have an email on
       file and want the current name/agency/phone for it
 
-    Returns 404 if nothing matches, 402 if the caller's plan doesn't include contacts_access.
+    Returns 404 if nothing matches, 402 on a Developer key.
     """
     params = {"name": name, "agency": agency, "state": state, "email": email}
     data = await _get("/api/v1/contacts/lookup", params)
@@ -317,7 +317,7 @@ async def search_recompetes(
     (who else's contract is about to be up for grabs), and also useful post-award to watch
     your OWN contract's expiration (see get_recompete for the single-contract form of that).
 
-    Capture & Teaming / Post-Award tool, Pro only, factual, never scored (no win-probability
+    Capture & Teaming / Post-Award tool, Pro and the free trial, factual, never scored (no win-probability
     guess, just the facts: option runway, offer count, incumbent history).
 
     - naics: exactly 6 digits
@@ -333,7 +333,8 @@ async def search_recompetes(
       omit for both
     - sort_by: ends_soonest | value | mod_churn | de_obligated
     - early_signal_days: how far back (1-365 days, default 180) to pull the market-level `early_signals`
-      (live notices in the same NAICS/agency that may precede a recompete); set 7-30 for a short, current list
+      (live notices in the same NAICS/agency, and in `state` when given, that may precede a recompete); set 7-30
+      for a short, current list
     - early_signal_types: comma-separated notice types for those signals: sources_sought, rfi,
       presolicitation, special_notice, industry_day, solicitation, rfp, combined, justification, award_notice
 
@@ -360,7 +361,7 @@ async def get_recompete(piid: str) -> str:
     signals (cert-lapse, lone-holder, single-agency dependence) composed from the
     incumbent's DSBS certifications and FPDS obligation history.
 
-    Capture & Teaming / Post-Award tool, Pro only. Factual, signals-not-scores, no
+    Capture & Teaming / Post-Award tool, Pro and the free trial. Factual, signals-not-scores, no
     win-probability guess. Not windowed, a direct ID lookup (unlike search_recompetes).
 
     - piid: from search_recompetes, get_contract, or get_vehicle
