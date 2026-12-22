@@ -1,30 +1,58 @@
 <!-- mcp-name: io.github.govconapi/govconapi -->
 
-# GovCon API MCP
+# GovCon API MCP server: SAM.gov, contract awards and the FAR for AI assistants
 
-![MCP server](https://img.shields.io/badge/MCP-server-5865F2) ![6 tools](https://img.shields.io/badge/tools-6-1f6feb) ![5 federal sources](https://img.shields.io/badge/sources-5_federal-1f6feb) [![from $19/mo](https://img.shields.io/badge/from-%2419%2Fmo-2ea44f)](https://govconapi.com/pricing)
+Ask Claude, ChatGPT, Cursor or your own agent about US federal contracting and get answers from the actual records: open solicitations, who won what, who is excluded, what labor rates look like, and what the FAR says.
 
-**Most SAM.gov MCP servers wrap one dataset behind six to ten tools. This is six tools that reach 59 operations across five federal sources, already joined on the identifiers they share.**
+**Try it now, no install:** [add GovCon API to Claude](https://claude.ai/directory/connectors/govconapi) and sign in with your email. The trial is free for 14 days with no card and includes every tool. [ChatGPT, Cursor and other clients](#connect) are below.
 
-US federal procurement data for agents: **668K** SAM.gov opportunities, **10.6M** FPDS prime contract transactions, **880K** SAM-registered entities, **226K** FFATA subawards, **164K** exclusions, **14K** decided GAO protests, and **~262K** GSA CALC labor rates. Cross-linked on UEI, CAGE, PIID and NAICS, so one question does not become five integrations.
+## Ask it things like
 
-The regulations are free and need no key: the FAR, DFARS, agency supplements and SBA's 13 CFR rules quoted verbatim with their citations, beside the FAR Overhaul model text and the agencies that have adopted it by deviation, so an agent quotes the rule instead of recalling it.
+> Find DoD cybersecurity solicitations posted this month.
 
-*Counts as of 2026-08-31, rounded. The corpus grows daily, so this file is a snapshot: current per-source totals and freshness dates are always live at [`/api/v1/status`](https://govconapi.com/api/v1/status), no key required.*
+> Who holds the most contract dollars in NAICS 541512, and how competitive is that market?
 
-> **Free 14-day trial, no credit card.** [Get a key](https://govconapi.com), then `pipx install govconapi-mcp`.
+> Which IT contracts at the VA end in the next 12 months, and who holds them now?
 
----
+> Is this vendor on the SAM.gov exclusions list right now?
 
-## Why this, and not the next SAM.gov wrapper
+> What does FAR 52.219-14(c)(1) say, word for word?
 
-Most federal-contracting MCP servers are thin proxies over the official SAM.gov API. Three concrete differences.
+## What it can reach
 
-- **Five sources, already joined.** SAM.gov opportunities and entities, FPDS contract transactions, USAspending/FFATA subawards, SAM exclusions, SBA DSBS certifications and GSA CALC rates, resolved onto shared identifiers. A wrapper hands your agent one dataset and leaves the joins to it.
-- **No SAM.gov entity registration and no company UEI required.** GSA documents 10 requests/day for a non-federal user without a SAM role, and 1,000/day with one. Access here is an email and a key.
-- **Six tools, each named for a job.** `resolve`, `search`, `get`, `market`, `price`, `contact` reach every dataset and record: a model picks the right one more reliably from six than from fifty, and their definitions take about a sixth of the context. The 59 single-purpose tools behind them are one setting away (`GOVCONAPI_TOOLS=all`).
+| Data | Source |
+|---|---|
+| Contract opportunities, with the text inside their attachments | SAM.gov |
+| Contract awards and modifications, from October 2024 | FPDS via USAspending |
+| Contract vehicles | FPDS via USAspending |
+| Registered companies | SAM.gov |
+| Small business profiles | SBA |
+| Subawards | FFATA reports |
+| Exclusions | SAM.gov |
+| Labor rates | GSA CALC |
+| Wage determinations | SAM.gov |
+| Bid protests | GAO |
+| Procurement forecasts | GSA, DHS, HHS |
+| FAR, DFARS and SBA rules, quoted with citations (free, no key) | eCFR, acquisition.gov |
 
----
+Records share company, contract and industry identifiers (UEI, CAGE, PIID, NAICS), so an assistant can go from a contract to the company that holds it, and on to that company's registration, other contracts, subawards and exclusions. For live record counts and the date of the newest data in each source, see [our data page](https://govconapi.com/data).
+
+## Try the regulations without a key
+
+```bash
+curl "https://govconapi.com/api/v1/regulations/52.219-14(c)(1)"
+```
+
+Among other fields, the answer includes the paragraph and how to cite it (under `codified`, then `passages`):
+
+```json
+{
+  "cite_as": "FAR 52.219-14(c)(1) (48 CFR 52.219-14(c)(1)), Limitations on Subcontracting (OCT 2022) (eCFR, as of 2026-11-25)",
+  "text": "(1) Contracts that have been set aside for any of the small business concerns identified in 19.000(a)(3);"
+}
+```
+
+It also returns the FAR Overhaul model text beside the codified rule, and the agencies that acquisition.gov lists with a deviation for that part of the FAR.
 
 ## Connect
 
@@ -38,7 +66,9 @@ Most federal-contracting MCP servers are thin proxies over the official SAM.gov 
 pipx install govconapi-mcp
 ```
 
-`pipx` puts the binary somewhere Claude Desktop's sandbox can spawn it. On macOS, `brew install pipx` first. With `uv`, use `uvx --from govconapi-mcp govconapi-mcp`. Python 3.10+.
+`pipx` puts the binary somewhere Claude Desktop's sandbox can spawn it. On macOS, run `brew install pipx` and `pipx ensurepath` first. With `uv`, use `uvx --from govconapi-mcp govconapi-mcp`. Python 3.10+.
+
+Then get a free trial key at [govconapi.com](https://govconapi.com) and put it in your client's settings.
 
 **Claude Desktop** (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS, `%APPDATA%\Claude\claude_desktop_config.json` on Windows):
 
@@ -53,89 +83,49 @@ pipx install govconapi-mcp
 }
 ```
 
-Restart Claude. For Claude Code, Cursor, VS Code, Zed and custom Python agents, see the [install reference](https://govconapi.com/mcp/tools#install). To get the 59 single-purpose tools instead of the six, add `"GOVCONAPI_TOOLS": "all"` to the same `env` block.
-
----
-
-## Ask it things like
-
-> Find DoD cybersecurity solicitations posted this month over $1M.
-
-> Who are the entrenched incumbents in NAICS 541512, and how competitive is that market?
-
-> Is this contract entering recompete, and is the incumbent's set-aside certification expiring first?
-
-> Turn this UEI into a contractor profile: registration, awards, subcontracting activity, exclusions.
-
-> Has this vendor ever been excluded from federal contracts?
-
----
+Restart Claude. For Claude Code, Cursor, VS Code, Zed and custom Python agents, see the [install reference](https://govconapi.com/mcp/tools#install).
 
 ## The six tools
 
 | Tool | What you ask it |
 |---|---|
 | `resolve` | Names to IDs: an agency to its filter value, title words to NAICS codes, a company to its UEI, a DUNS to a UEI |
-| `search` | One of 19 datasets: opportunities, forecasts, contracts, vehicles, subawards, recompetes, companies, entities, partners, protests, exclusions, wage determinations and more |
+| `search` | One dataset at a time: opportunities, forecasts, contracts, vehicles, subawards, recompetes, companies, entities, partners, protests, exclusions, wage determinations and more |
 | `get` | One record by ID: an opportunity, contract, vehicle and its holders, recompete, company profile, vendor risk report, protests on a solicitation, wage determination, a regulation by citation |
 | `market` | A NAICS market: size, competition, solicitation language, small buys, leaderboards |
 | `price` | Contract value benchmarks, where a bid ranks, GSA labor rates, SCA and Davis-Bacon wage rates |
 | `contact` | A company's decision-maker, or a contracting officer |
 
-They call the 59 single-purpose tools below, so each capability keeps its plan.
+Some answers need the Pro plan, and the free trial includes them all. In a local install, set `GOVCONAPI_TOOLS=all` to get a longer list of single-purpose tools instead of these six. They are listed in [TOOLS.md](https://github.com/govconapi/govconapi-mcp/blob/main/TOOLS.md).
 
-## The 59 single-purpose tools (`GOVCONAPI_TOOLS=all`)
+## What it does not do
 
-Full reference with parameters: **[TOOLS.md](TOOLS.md)**.
-
-| Stage | Tools | Answers |
-|---|---:|---|
-| Market research | 13 | where a NAICS gets bought, by whom, how contested; which PSC codes describe what is bought |
-| Opportunity discovery | 3 | what is live now that matches my capability |
-| Capture and teaming | 12 | who is winning, who to team with, who to call |
-| Bid, price and negotiate | 9 | what it should cost, labor rates, is my team clean |
-| Award and compliance | 13 | who won, on what terms, was it protested |
-| Agencies, awards, exclusions, identifiers | 4 | name resolution, award notices, screening, DUNS to UEI |
-| Regulations | 5 | the FAR, DFARS and 13 CFR rule verbatim and cited, the FAR Overhaul layers, agency deviations, GSA help articles (no key needed) |
-
-15 tools are on Pro and the free trial, and return HTTP 402 on Developer. 3 more work on Developer with specific fields gated. The other 41 have no plan distinction. Each is marked in TOOLS.md.
-
----
-
-## What it is not
-
-- **Not a replacement for SAM.gov as the system of record.** We normalize public federal data and preserve source provenance. For the authoritative record, or for a submission, go to SAM.gov.
-- **Not real-time.** Opportunities refresh daily. If your use case turns on minute-level freshness, this is the wrong tool and we would rather you knew now.
-- **Not state or local.** US federal procurement only.
-- **Not a proposal writer, CRM, or BD platform.** It is a data layer. If you want an end-to-end capture suite, buy one of those instead and point it here.
-- **FPDS coverage starts 2024-10-01** (FY2025 onward). Deep multi-year historical market research is a real limitation, not an oversight.
-- **Source defects pass through.** SAM and FPDS contain impossible dates, $0 amounts and null UEIs. We surface them as they are and document the gotchas rather than silently cleaning them, because the corruption belongs to the system of record.
-
----
+- **Federal only.** No state or local contracts.
+- **Opportunities, contract awards and subawards start in October 2024** (fiscal year 2025). Contract vehicles go back further.
+- **Not real-time.** Most sources update daily. Company registrations and small business profiles update monthly.
+- **Source errors stay visible.** SAM.gov and FPDS contain impossible dates, $0 amounts and missing identifiers, and we pass them through as published.
+- **Not the official record.** Check SAM.gov before you submit a bid.
+- **Not a proposal writer or CRM.** It supplies the data.
 
 ## Plans
 
 | Plan | Price | Limits |
 |---|---|---|
-| Free trial | $0, 14 days | 50 requests/day, every Pro tool and field |
+| Free trial | $0, 14 days | 50 requests/day, 100 results per request, every Pro tool and field. Opportunity and award notice searches cover the last 90 days |
 | Developer | $19/mo | 1,000 requests/hour |
-| Pro | $39/mo | adds the 15 Pro tools and richer fields on 3 more |
+| Pro | $39/mo | everything in Developer, plus the Pro tools and fields |
 
-MCP access is included with every plan, including the trial. No separate tier.
-
----
+Every plan includes MCP access and the REST API.
 
 ## Troubleshooting
 
-**`GOVCONAPI_KEY environment variable is not set`** , add it to the MCP config above and restart the client.
+**`GOVCONAPI_KEY environment variable is not set`:** add it to the MCP config above and restart the client.
 
-**`Invalid API key`** , keys start with `gca_`. Get one at [govconapi.com](https://govconapi.com).
+**`Invalid API key`:** keys start with `gca_`. You also see this when a trial has ended or a key has been replaced. Get one at [govconapi.com](https://govconapi.com).
 
-**Rate limited (429)** , free trial is 50 calls/day, Developer 1,000/hour.
+**`Rate limit exceeded` or `Burst limit exceeded`:** the trial allows 50 requests a day and about 15 a minute. Paid plans allow 1,000 an hour and about 50 a minute.
 
-**A 402** , that tool is Pro and the key is Developer, or the trial has expired. TOOLS.md marks which.
-
----
+**`requires the Pro plan`:** the tool is Pro and the key is Developer. [TOOLS.md](https://github.com/govconapi/govconapi-mcp/blob/main/TOOLS.md) marks which tools are Pro.
 
 ## Privacy Policy
 
@@ -143,13 +133,11 @@ Full policy: **<https://govconapi.com/privacy>**
 
 What this server does with your data, in short:
 
-- **Your API key** is read from `GOVCONAPI_KEY` in your own client's config and sent to `https://govconapi.com` in the `Authorization` header. This server process does not write it to disk or transmit it anywhere else.
-- **Your tool calls** become ordinary GovCon API requests. As with any request to the API, we log the timestamp, endpoint, query parameters, response status, response time and which key made the call, for billing, rate-limit enforcement and abuse detection. Usage logs are retained for 90 days.
-- **No conversation content leaves your machine.** Only the tool parameters your client fills in are sent, never the surrounding chat, and we log the status a request returned, not the contents of the response.
+- **Your API key.** In a local install, the server reads it from `GOVCONAPI_KEY`, sends it only to `https://govconapi.com`, and does not write it to disk. With the hosted connector you sign in with your email and a one-time code, your AI client holds a sign-in token, and our server looks up your key for each call.
+- **Your tool calls** become ordinary GovCon API requests. We log the time, endpoint, query parameters, response status and time, your account's email and plan, the IP address and the client name. We use the log to investigate abuse, answer support requests, and test and improve the API. It is not deleted on a schedule. Email <support@govconapi.com> to have your entries deleted or anonymized.
+- **We do not receive your conversation.** Only the parameters of each tool call reach us, and the request log does not record what a response contained.
 - **We do not sell your data.**
-- **The data returned is public US federal procurement data** from SAM.gov, FPDS, USAspending, SBA DSBS and GSA CALC.
-
----
+- **The data returned is public US federal procurement data**, from the sources listed above.
 
 ## Links
 
@@ -160,4 +148,4 @@ What this server does with your data, in short:
 - Privacy: <https://govconapi.com/privacy> · Terms: <https://govconapi.com/terms>
 - Support: <support@govconapi.com>
 
-MIT licensed. Data sourced from SAM.gov, FPDS, USAspending, SBA DSBS and GSA CALC, all public federal data.
+MIT licensed. All data comes from public federal sources. Not affiliated with any government agency.
