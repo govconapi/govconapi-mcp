@@ -1,4 +1,4 @@
-"""Opportunity Discovery stage, live SAM.gov contract notices."""
+"""Opportunity Discovery stage, SAM.gov contract notices, open and past."""
 from __future__ import annotations
 
 import json
@@ -55,6 +55,10 @@ async def search_opportunities(
       have no search window. On the free trial, search reaches the last 90 days: an older
       date_from is clamped, not silently dropped, and the response's `window` block
       (`clamped`, `date_from_requested`, `reason`) discloses exactly what happened.
+      To list what is still open to respond to: due_after = today with notice_type
+      "Solicitation,Combined Synopsis/Solicitation,Sources Sought,Presolicitation", then keep the newest notice per
+      solicitation_number. Notices stay searchable after they close,
+      so without due_after the results include closed ones.
     - value_min / value_max: USD amounts (only Award Notice records have values)
     - has_attachments: true/false
     - solicitation_number: exact solicitation number (case-insensitive), e.g. "N5523627Q0003". Returns every

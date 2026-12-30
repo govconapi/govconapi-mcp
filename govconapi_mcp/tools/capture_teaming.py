@@ -333,7 +333,7 @@ async def search_recompetes(
       omit for both
     - sort_by: ends_soonest | value | mod_churn | de_obligated
     - early_signal_days: how far back (1-365 days, default 180) to pull the market-level `early_signals`
-      (live notices in the same NAICS/agency, and in `state` when given, that may precede a recompete); set 7-30
+      (recent notices that may precede a recompete, not archived by SAM.gov, in the same NAICS/agency, and in `state` when given); set 7-30
       for a short, current list
     - early_signal_types: comma-separated notice types for those signals: sources_sought, rfi,
       presolicitation, special_notice, industry_day, solicitation, rfp, combined, justification, award_notice

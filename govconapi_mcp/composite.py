@@ -8,6 +8,7 @@ fifty similar names, and the six cost about a sixth of the tokens. Descriptions 
 from __future__ import annotations
 
 import inspect
+import json
 from typing import Any, Literal
 
 from mcp.server.fastmcp import FastMCP
@@ -153,13 +154,15 @@ async def resolve(kind: Literal["agency", "naics", "psc", "company", "identifier
 async def search(
     dataset: Literal[tuple(SEARCH)],  # type: ignore[valid-type]
     filters: dict[str, Any] | None = None,
-    limit: int = 20,
+    limit: int | None = None,
     offset: int = 0,
 ) -> str:
     """Search one dataset. `filters` holds that dataset's filters; an unknown filter is refused with the list of valid ones.
     Agency values come from resolve(agency), NAICS codes from resolve(naics), UEIs from resolve(company).
-    Dates are YYYY-MM-DD. (Pro) marks datasets on Pro and the free trial. Keep `limit` small (20-50) and page with
-    `offset`: rows are large. Only opportunities, forecasts, partners and regulations take `keywords` (regulations requires it).
+    Dates are YYYY-MM-DD. (Pro) marks datasets on Pro and the free trial. Rows are large: keep `limit` small and page
+    with `offset`. It defaults to 20, and to 10 for opportunities and opportunity_changes without `fields`. Without
+    `fields`, a notice description over 500 characters is cut and marked with its full length: get(opportunity)
+    returns the whole notice. Only opportunities, forecasts, partners and regulations take `keywords` (regulations requires it).
 
     - opportunities: SAM.gov notices. naics, psc, agency, keywords, state, set_aside (HUBZone, WOSB, 8(a), Veteran,
       Small Business), notice_type (Solicitation, Combined Synopsis/Solicitation, Presolicitation, Sources Sought,
@@ -169,7 +172,9 @@ async def search(
       notice in one procurement), content (Pro: words inside the attached documents), fields (comma-separated
       response columns, which are not the filter names: notice_id, title, solicitation_number, agency, notice_type,
       response_deadline, posted_date, naics, set_aside_type, performance_state_code; e.g.
-      "notice_id,title,response_deadline" for a cheap scan);
+      "notice_id,title,response_deadline" for a cheap scan). Closed notices stay searchable: for what is still
+      open to respond to, use due_after = today with notice_type "Solicitation,Combined Synopsis/Solicitation,
+      Sources Sought,Presolicitation" and keep the newest notice per solicitation_number;
       sort_by: posted_date | due_date | award_amount | title | agency | relevance; sort_order: asc | desc
     - opportunity_changes: notices added or changed since a time. since (ISO timestamp, required); no other filters
     - forecasts: work agencies plan to buy. agency, naics, set_aside, state, est_award_fy, keywords, is_recompete,
@@ -211,10 +216,24 @@ async def search(
     name = _choose(SEARCH, dataset, "dataset")
     args = dict(filters or {})
     accepted = _params(name)
+    chose_fields = bool(args.get("fields"))
+    if limit is None:  # 20 whole notices are more than a client reads
+        limit = 10 if dataset in ("opportunities", "opportunity_changes") and not chose_fields else 20
     for key, value in (("limit", limit), ("offset", offset)):
-        if key in accepted and key not in args:
+        if key in accepted and args.get(key) is None:
             args[key] = value
-    return await _call(name, args, f"search({dataset})")
+    answer = await _call(name, args, f"search({dataset})")
+    return answer if chose_fields else _compact(answer)
+
+
+def _compact(answer: str) -> str:
+    """The same data without indentation, long notice descriptions cut and marked. Every field stays, nulls too."""
+    def cut(row: dict) -> dict:
+        text = row.get("description_text") or ""
+        if len(text) > 500:
+            row["description_text"] = f"{text[:500]} [cut: {len(text):,} characters in full, get(opportunity) returns all]"
+        return row
+    return json.dumps(json.loads(answer, object_hook=cut), separators=(",", ":"), ensure_ascii=False)
 
 
 def _get_args(kind: str, id: str, options: dict[str, Any] | None) -> tuple[str, dict[str, Any]]:
@@ -372,5 +391,10 @@ def build(**fastmcp_kwargs) -> FastMCP:
         title = TITLES[fn.__name__]
         # The title goes in both places: the spec's top-level Tool.title, and annotations.title, which
         # Claude's directory portal reads (it flagged all six as untitled with only the first).
-        server.add_tool(fn, name=fn.__name__, title=title, annotations=READ_ONLY.model_copy(update={"title": title}))
+        # structured_output=False: a `-> str` tool otherwise sends its text twice, and Claude Code reads the second
+        # copy. maxResultSizeChars: Claude Code otherwise saves an answer over 50,000 characters to a file instead
+        # of reading it, which a whole regulation section, or 20 notices when asked for, can pass.
+        server.add_tool(fn, name=fn.__name__, title=title, annotations=READ_ONLY.model_copy(update={"title": title}),
+                        structured_output=False,
+                        meta={"anthropic/maxResultSizeChars": 150_000} if fn in (search, get) else None)
     return server

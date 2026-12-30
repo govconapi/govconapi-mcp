@@ -96,6 +96,8 @@ Restart Claude. For Claude Code, Cursor, VS Code, Zed and custom Python agents, 
 | `price` | Contract value benchmarks, where a bid ranks, GSA labor rates, SCA and Davis-Bacon wage rates |
 | `contact` | A company's decision-maker, or a contracting officer |
 
+Opportunity searches return 10 notices at a time, with descriptions over 500 characters cut and marked, so the answer stays readable. `get` returns a whole notice.
+
 Some answers need the Pro plan, and the free trial includes them all. In a local install, set `GOVCONAPI_TOOLS=all` to get a longer list of single-purpose tools instead of these six. They are listed in [TOOLS.md](https://github.com/govconapi/govconapi-mcp/blob/main/TOOLS.md).
 
 ## What it does not do

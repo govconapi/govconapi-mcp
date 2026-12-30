@@ -164,7 +164,7 @@ async def search_forecasts(
     opportunity for yet.
 
     Market Research tool. Use this to find what's coming before it's postable, not what's
-    live now (for live notices, use search_opportunities instead).
+    already posted (for posted notices, use search_opportunities instead).
 
     - source: fco | dhs | hhs (which agency forecast feed)
     - naics: 2-6 digit code, prefix match (e.g. "5415" matches 541511, 541512...)
@@ -301,9 +301,11 @@ async def get_naics_market(code: str) -> str:
 
     - code: 2-6 digit NAICS code
 
-    `size_standard` is null (`size_standard_status: "pending_sba_table"`), the SBA
-    small-business size threshold isn't part of this dataset. Check SBA's table directly
-    for small-business eligibility rather than relying on this response for it.
+    `size_standard` is SBA's small business size standard for the code from 13 CFR 121.201
+    (receipts in USD millions, employees, or assets), with every exception and footnote
+    verbatim, the citation and the date of the text. It states the standard; whether a
+    given firm is small also depends on its affiliates. Where a code has exceptions, the
+    solicitation decides which applies: list them, do not pick one.
 
     Free tier. 404 if there's no FY2025+ federal contract activity for this code.
     """

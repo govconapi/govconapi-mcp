@@ -112,7 +112,7 @@ Parameters: `code`
 
 ## Opportunity discovery (3 tools)
 
-*What is live right now that matches my capability.*
+*Which notices match my capability, and which are still open to respond to.*
 
 ### `search_opportunities`
 
